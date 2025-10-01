@@ -1,0 +1,50 @@
+package Assign;
+import java.util.concurrent.CountDownLatch;
+
+class Runner implements Runnable {
+    private final String name;
+    private final CountDownLatch startSignal;
+    private final CountDownLatch doneSignal;
+    public Runner(String name, CountDownLatch startSignal, CountDownLatch doneSignal) {
+        this.name = name;
+        this.startSignal = startSignal;
+        this.doneSignal = doneSignal;
+    }
+    public void run() {
+        try {
+            startSignal.await();
+            System.out.println(name + " started running!");
+            Thread.sleep((long) (Math.random() * 3000 + 1000));
+            System.out.println(name + " finished the race!");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            doneSignal.countDown();
+        }
+    }
+}
+
+public class racesimulation {
+    public static void main(String[] args) throws InterruptedException {
+        int numberOfRunners = 3;
+        CountDownLatch startSignal = new CountDownLatch(1);
+        CountDownLatch doneSignal = new CountDownLatch(numberOfRunners);
+        for (int i = 1; i <= numberOfRunners; i++) {
+            Thread runner = new Thread(new Runner("Runner " + i, startSignal, doneSignal));
+            runner.start();
+        }
+        System.out.println("Get ready...");
+        Thread.sleep(1000);
+        System.out.println("3...");
+        Thread.sleep(1000);
+        System.out.println("2...");
+        Thread.sleep(1000);
+        System.out.println("1...");
+        Thread.sleep(1000);
+        System.out.println("Go!");
+        startSignal.countDown(); 
+        doneSignal.await();
+        System.out.println("All runners have finished the race!");
+    }
+}
+
